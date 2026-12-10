@@ -1,0 +1,48 @@
+trigger:
+  - main
+
+pr:
+  - main
+
+pool:
+  vmImage: 'windows-latest'
+
+steps:
+- checkout: self
+
+- task: UseDotNet@2
+  displayName: 'Setup .NET 8'
+  inputs:
+    packageType: 'sdk'
+    version: '8.0.x'
+
+- script: dotnet restore TestLayer/TestLayer.sln
+  displayName: 'Restore dependencies'
+
+- script: dotnet build TestLayer/TestLayer.sln --configuration Release --no-restore
+  displayName: 'Build solution'
+
+- script: >
+    dotnet test TestLayer/TestLayer.sln
+    --configuration Release
+    --no-build
+    --logger "trx;LogFileName=TestResults.trx"
+    --results-directory $(Build.SourcesDirectory)/TestLayer/TestResults
+  displayName: 'Run Selenium Reqnroll Tests'
+
+- task: PublishTestResults@2
+  displayName: 'Publish test results'
+  condition: always()
+  inputs:
+    testResultsFormat: 'VSTest'
+    testResultsFiles: 'TestLayer/TestResults/**/*.trx'
+    searchFolder: '$(Build.SourcesDirectory)'
+    failTaskOnFailedTests: true
+
+- task: PublishPipelineArtifact@1
+  displayName: 'Upload test results artifact'
+  condition: always()
+  inputs:
+    targetPath: 'TestLayer/TestResults'
+    artifact: 'Automation-Test-Results'
+    publishLocation: 'pipeline'
