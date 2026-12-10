@@ -1,0 +1,58 @@
+
+name: Selenium Reqnroll Automation CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+
+    runs-on: windows-latest
+
+    steps:
+
+      # Step 1: Checkout source code
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      # Step 2: Install .NET SDK
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+
+      # Step 3: Restore NuGet packages
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # Step 4: Build solution
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore
+
+      # Step 5: Execute automation tests
+      - name: Run Selenium Reqnroll Tests
+        run: >
+          dotnet test
+          --configuration Release
+          --no-build
+          --logger "trx;LogFileName=TestResults.trx"
+          --results-directory TestResults
+
+      # Step 6: Upload test results and screenshots
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Automation-Test-Results
+          path: |
+            TestResults/**/*.trx
+            TestLayer/Screenshots/**/*.png
+          if-no-files-found: warn
