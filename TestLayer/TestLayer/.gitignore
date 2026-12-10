@@ -1,0 +1,17 @@
+﻿# Visual Studio
+.vs/
+**/.vs/
+
+# Build files
+bin/
+obj/
+
+# Test results
+TestResults/
+
+# Screenshots
+Screenshots/
+
+# User-specific files
+*.user
+*.suo
